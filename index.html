@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TableMark Studio — Generator Place Card, Food Tent & Drink Tag</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-alt: #f9fafb;
+      --border: #e2e5ea;
+      --text: #181a1f;
+      --text-muted: #646b77;
+      --primary: #111827;
+      --primary-hover: #273244;
+      --accent: #b48a4e;
+      --danger: #dc2626;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    /* TOP BAR */
+    header.topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 9px 14px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover {
+      background: var(--surface-alt);
+      border-color: #cbd0d8;
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    button.btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button.btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff;
+    }
+
+    button.btn-danger:hover {
+      background: #fef2f2;
+    }
+
+    button.btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    /* MAIN LAYOUT */
+    .workspace {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      min-height: calc(100vh - 63px);
+    }
+
+    aside.sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px;
+      overflow-y: auto;
+      max-height: calc(100vh - 63px);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #343942;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 82px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="color"] {
+      width: 34px;
+      height: 34px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+    }
+
+    /* DIET TAGS */
+    .diet-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .diet-pill {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .diet-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* ITEM LIST IN SIDEBAR */
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .item-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 12.5px;
+    }
+
+    .item-chip-info {
+      overflow: hidden;
+    }
+
+    .item-chip-title {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-chip-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-chip-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      padding: 4px 7px;
+      font-size: 11px;
+      border-radius: 5px;
+    }
+
+    /* PREVIEW AREA */
+    main.preview-stage {
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .stage-info {
+      width: 100%;
+      max-width: 210mm;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      box-shadow: var(--shadow);
+    }
+
+    .stage-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* A4 SHEET SIMULATION */
+    .sheets-container {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+      padding: 12mm;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      justify-content: center;
+      gap: 6mm;
+      position: relative;
+    }
+
+    .sheet-footer-note {
+      position: absolute;
+      bottom: 5mm;
+      right: 12mm;
+      font-size: 8pt;
+      color: #9ca3af;
+    }
+
+    /* =========================================
+       CARD ARCHITECTURE & PHYSICAL DIMENSIONS
+       ========================================= */
+    .card-unit {
+      position: relative;
+      background: var(--card-bg, #ffffff);
+      color: var(--card-text, #181a1f);
+      border: 1px solid #d1d5db;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    /* Crop Marks */
+    .show-crop .card-unit {
+      border: 1px dashed #9ca3af;
+    }
+
+    /* Sizes by Type */
+    /* 1. Tent Place Card / Food Tent (85mm x 100mm -> folded 85mm x 50mm) */
+    .type-tent-place,
+    .type-food-tent {
+      width: 85mm;
+      height: 100mm;
+    }
+
+    /* 2. Flat Place Card / Escort Card (85mm x 50mm) */
+    .type-flat-place,
+    .type-escort {
+      width: 85mm;
+      height: 50mm;
+    }
+
+    /* 3. Menu Card (95mm x 140mm) */
+    .type-menu {
+      width: 95mm;
+      height: 132mm;
+    }
+
+    /* 4. Drink Tag / Glass Marker (65mm x 32mm with slit visual) */
+    .type-drink-tag {
+      width: 75mm;
+      height: 32mm;
+      border-radius: 4mm;
+    }
+
+    /* Tent Fold Structure */
+    .tent-half {
+      width: 100%;
+      height: 50%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 5mm 6mm;
+      position: relative;
+    }
+
+    .tent-back {
+      transform: rotate(180deg);
+      border-bottom: 1px dashed #cbd5e1;
+    }
+
+    .fold-label {
+      position: absolute;
+      bottom: 1mm;
+      right: 3mm;
+      font-size: 6pt;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9ca3af;
+      pointer-events: none;
+    }
+
+    /* Flat Card Inner */
+    .flat-inner {
+      width: 100%;
+      height: 100%;
+      padding: 5mm 7mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Drink Tag Slit */
+    .glass-slit {
+      position: absolute;
+      left: 6mm;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 7mm;
+      height: 7mm;
+      border-radius: 50%;
+      border: 1px dashed #9ca3af;
+    }
+
+    .glass-slit::after {
+      content: "";
+      position: absolute;
+      left: -6mm;
+      top: 50%;
+      width: 6mm;
+      height: 1px;
+      border-top: 1px dashed #9ca3af;
+    }
+
+    .type-drink-tag .flat-inner {
+      padding-left: 16mm;
+      padding-right: 5mm;
+    }
+
+    /* THEMES */
+    .theme-modern {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .theme-classic {
+      font-family: Georgia, "Times New Roman", Times, serif;
+    }
+
+    .theme-classic .card-frame {
+      position: absolute;
+      inset: 3.2mm;
+      border: 1px solid var(--card-accent, #b48a4e);
+      pointer-events: none;
+    }
+
+    .theme-classic .card-frame::after {
+      content: "";
+      position: absolute;
+      inset: 1mm;
+      border: 0.5px solid var(--card-accent, #b48a4e);
+      opacity: 0.5;
+    }
+
+    .theme-editorial {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    .theme-editorial .accent-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.2mm;
+      background: var(--card-accent, #111827);
+    }
+
+    .theme-monogram .corner-ornament {
+      position: absolute;
+      width: 6mm;
+      height: 6mm;
+      border-color: var(--card-accent, #b48a4e);
+      border-style: solid;
+      pointer-events: none;
+    }
+
+    .theme-monogram .c-tl { top: 3mm; left: 3mm; border-width: 1.5px 0 0 1.5px; }
+    .theme-monogram .c-tr { top: 3mm; right: 3mm; border-width: 1.5px 1.5px 0 0; }
+    .theme-monogram .c-bl { bottom: 3mm; left: 3mm; border-width: 0 0 1.5px 1.5px; }
+    .theme-monogram .c-br { bottom: 3mm; right: 3mm; border-width: 0 1.5px 1.5px 0; }
+
+    /* TYPOGRAPHY INSIDE CARDS */
+    .card-kicker {
+      font-size: 7pt;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--card-accent, #b48a4e);
+      font-weight: 700;
+      margin-bottom: 1.5mm;
+    }
+
+    .card-main-title {
+      font-size: 14pt;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--card-text, #181a1f);
+      word-break: break-word;
+    }
+
+    .type-drink-tag .card-main-title {
+      font-size: 11pt;
+    }
+
+    .type-menu .card-main-title {
+      font-size: 13pt;
+      margin-bottom: 2mm;
+      padding-bottom: 2mm;
+      border-bottom: 1px solid var(--card-accent, #b48a4e);
+      width: 85%;
+    }
+
+    .card-subtitle {
+      font-size: 8.5pt;
+      color: var(--card-text, #181a1f);
+      opacity: 0.78;
+      margin-top: 1.5mm;
+      line-height: 1.35;
+      white-space: pre-line;
+    }
+
+    .type-menu .card-subtitle {
+      font-size: 8.5pt;
+      line-height: 1.55;
+      margin-top: 2mm;
+    }
+
+    .card-meta {
+      margin-top: 2mm;
+      font-size: 7.5pt;
+      font-weight: 700;
+      padding: 0.7mm 2.5mm;
+      border-radius: 3px;
+      border: 1px solid var(--card-accent, #b48a4e);
+      color: var(--card-accent, #b48a4e);
+      letter-spacing: 0.04em;
+    }
+
+    .card-diet-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.2mm;
+      margin-top: 2mm;
+    }
+
+    .card-diet-badge {
+      font-size: 6.2pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.5mm 1.8mm;
+      border-radius: 2px;
+      background: var(--card-accent, #b48a4e);
+      color: #ffffff;
+    }
+
+    /* MODAL FOR BATCH IMPORT */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-box h3 {
+      font-size: 16px;
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* PRINT STYLES */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      body {
+        background: #fff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      header.topbar,
+      aside.sidebar,
+      .stage-info,
+      .sheet-footer-note {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block;
+      }
+
+      main.preview-stage {
+        padding: 0;
+        overflow: visible;
+      }
+
+      .sheets-container {
+        gap: 0;
+      }
+
+      .a4-sheet {
+        box-shadow: none;
+        margin: 0;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .a4-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      aside.sidebar {
+        max-height: none;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .a4-sheet {
+        transform: scale(0.85);
+        transform-origin: top center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">TM</div>
+      <div>
+        <h1>TableMark Studio</h1>
+        <p>Place Card &bull; Food Tent &bull; Menu Card &bull; Drink Tag</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="btnSample">Muat Contoh Acara</button>
+      <button type="button" id="btnBatchModal">+ Input Massal</button>
+      <button type="button" class="btn-primary" onclick="window.print()">Cetak / Simpan PDF (A4)</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- SIDEBAR CONTROLS -->
+    <aside class="sidebar">
+      <!-- 1. Jenis & Desain Kartu -->
+      <div class="panel-section">
+        <div class="section-title">1. Jenis &amp; Format Kartu</div>
+
+        <div class="form-group">
+          <label for="cardType">Kategori Penanda</label>
+          <select id="cardType">
+            <option value="tent-place">Place Card Lipat / Tent (85 &times; 50 mm terlipat)</option>
+            <option value="flat-place">Place Card Datar / Name Card (85 &times; 50 mm)</option>
+            <option value="food-tent">Food Tent / Buffet Label Lipat (85 &times; 50 mm terlipat)</option>
+            <option value="drink-tag">Drink Tag / Penanda Gelas (75 &times; 32 mm)</option>
+            <option value="escort">Escort Card / Penunjuk Meja (85 &times; 50 mm)</option>
+            <option value="menu">Menu Card Meja (95 &times; 132 mm)</option>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="cardTheme">Gaya Desain</label>
+            <select id="cardTheme">
+              <option value="classic">Klasik Bingkai</option>
+              <option value="modern">Minimalis Modern</option>
+              <option value="editorial">Garis Atas Kafe</option>
+              <option value="monogram">Sudut Ornamen</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="headerLabel">Header Acara (Opsional)</label>
+            <input type="text" id="headerLabel" placeholder="cth: VIP Table / Buffet" value="RESERVED" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Warna Kertas</label>
+            <div class="color-row">
+              <input type="color" id="bgColor" value="#ffffff" />
+              <input type="text" id="bgColorHex" value="#ffffff" maxlength="7" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Warna Aksen</label>
+            <div class="color-row">
+              <input type="color" id="accentColor" value="#9a743a" />
+              <input type="text" id="accentColorHex" value="#9a743a" maxlength="7" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Warna Teks</label>
+            <div class="color-row">
+              <input type="color" id="textColor" value="#1a1c20" />
+              <input type="text" id="textColorHex" value="#1a1c20" maxlength="7" />
+            </div>
+          </div>
+          <div class="form-group" style="justify-content: flex-end;">
+            <label class="checkbox-row">
+              <input type="checkbox" id="showCrop" checked />
+              Garis potong &amp; lipat
+            </label>
+            <label class="checkbox-row" id="mirrorWrap">
+              <input type="checkbox" id="mirrorBack" checked />
+              Cetak 2 sisi (depan-belakang)
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Tambah / Edit Item -->
+      <div class="panel-section">
+        <div class="section-title">
+          <span id="formModeTitle">2. Tambah Kartu Baru</span>
+          <button type="button" class="btn-sm" id="btnCancelEdit" style="display:none;">Batal Edit</button>
+        </div>
+
+        <div class="form-group">
+          <label for="inputMain" id="labelMain">Nama Tamu / Pemilik</label>
+          <input type="text" id="inputMain" placeholder="cth: Bpk. Hendra Wijaya" />
+        </div>
+
+        <div class="form-group">
+          <label for="inputSub" id="labelSub">Keterangan / Jabatan / Komposisi</label>
+          <textarea id="inputSub" rows="2" placeholder="cth: Tamu Kehormatan / Tanpa Kacang"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="inputMeta" id="labelMeta">Nomor Meja / Kode Kursi / Harga (Opsional)</label>
+          <input type="text" id="inputMeta" placeholder="cth: Meja 04 &bull; Kursi A" />
+        </div>
+
+        <div class="form-group" id="dietSection">
+          <label>Label Diet / Alergen (untuk Makanan/Minuman)</label>
+          <div class="diet-pills" id="dietPills">
+            <span class="diet-pill" data-tag="HALAL">Halal</span>
+            <span class="diet-pill" data-tag="VEGAN">Vegan</span>
+            <span class="diet-pill" data-tag="PEDAS">Pedas</span>
+            <span class="diet-pill" data-tag="BEBAS GLUTEN">Bebas Gluten</span>
+            <span class="diet-pill" data-tag="MENGANDUNG KACANG">Kacang</span>
+            <span class="diet-pill" data-tag="DINGIN">Dingin</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="btnSaveItem">+ Tambahkan ke Lembar Cetak</button>
+      </div>
+
+      <!-- 3. Daftar Kartu Aktif -->
+      <div class="panel-section">
+        <div class="section-title">
+          <span>3. Daftar Kartu (<span id="itemCount">0</span>)</span>
+          <button type="button" class="btn-sm btn-danger" id="btnClearAll">Hapus Semua</button>
+        </div>
+        <div class="items-list" id="itemsList"></div>
+      </div>
+    </aside>
+
+    <!-- PREVIEW STAGE -->
+    <main class="preview-stage">
+      <div class="stage-info">
+        <div class="stage-badges">
+          <span class="badge" id="specType">Place Card Lipat</span>
+          <span class="badge" id="specSize">85 &times; 50 mm (terlipat)</span>
+          <span class="badge" id="specSheet">1 Lembar A4</span>
+        </div>
+        <div style="color: var(--text-muted); font-size: 12px;">
+          Pratinjau skala 1:1 kertas A4 (210 &times; 297 mm)
+        </div>
+      </div>
+
+      <div class="sheets-container" id="sheetsContainer"></div>
+    </main>
+  </div>
+
+  <!-- MODAL INPUT MASSAL -->
+  <div class="modal-backdrop" id="batchModal">
+    <div class="modal-box">
+      <h3>Input Massal (Banyak Kartu Sekaligus)</h3>
+      <p class="helper-text">
+        Masukkan satu baris untuk satu kartu. Gunakan tanda pemisah <strong>|</strong> (garis tegak) jika ingin menyertakan keterangan dan nomor meja.<br />
+        Format: <code>Nama Utama | Keterangan | Nomor Meja/Info</code>
+      </p>
+      <textarea id="batchTextarea" rows="7" placeholder="Bpk. Ahmad Fauzi | Direktur Utama | Meja VIP 1&#10;Ibu Clarissa Putri | Tamu Undangan | Meja VIP 1&#10;Beef Wellington | Daging sapi panggang saus jamur | Halal"></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" id="btnCloseBatch">Batal</button>
+        <button type="button" class="btn-primary" id="btnApplyBatch">Tambahkan Semua</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // STATE
+    let state = {
+      cardType: "tent-place",
+      cardTheme: "classic",
+      headerLabel: "RESERVED",
+      bgColor: "#ffffff",
+      accentColor: "#9a743a",
+      textColor: "#1a1c20",
+      showCrop: true,
+      mirrorBack: true,
+      editingId: null,
+      items: [
+        {
+          id: "1",
+          main: "Bpk. Ardiansyah Pratama",
+          sub: "Tamu Kehormatan",
+          meta: "Meja VIP 01",
+          tags: []
+        },
+        {
+          id: "2",
+          main: "Ibu Nadia Kusuma",
+          sub: "Tamu Kehormatan",
+          meta: "Meja VIP 01",
+          tags: []
+        },
+        {
+          id: "3",
+          main: "dr. Kevin Sanjaya",
+          sub: "Pembicara Utama",
+          meta: "Meja VIP 02",
+          tags: []
+        },
+        {
+          id: "4",
+          main: "Ibu Melati Permata",
+          sub: "Perwakilan Keluarga",
+          meta: "Meja VIP 02",
+          tags: []
+        }
+      ]
+    };
+
+    const TYPE_SPECS = {
+      "tent-place": {
+        name: "Place Card Lipat (Tent)",
+        size: "85 × 50 mm terlipat (85 × 100 mm bentang)",
+        perPage: 4,
+        isTent: true,
+        labels: {
+          main: "Nama Tamu / Pemilik Kursi",
+          sub: "Jabatan / Status Tamu (Opsional)",
+          meta: "Nomor Meja / Kursi (Opsional)"
+        }
+      },
+      "flat-place": {
+        name: "Place Card Datar (Name Card)",
+        size: "85 × 50 mm",
+        perPage: 10,
+        isTent: false,
+        labels: {
+          main: "Nama Tamu / Pemilik",
+          sub: "Keterangan / Grup (Opsional)",
+          meta: "Nomor Meja / Kursi"
+        }
+      },
+      "food-tent": {
+        name: "Food Tent / Buffet Label",
+        size: "85 × 50 mm terlipat (85 × 100 mm bentang)",
+        perPage: 4,
+        isTent: true,
+        labels: {
+          main: "Nama Makanan / Minuman",
+          sub: "Deskripsi / Bahan Utama",
+          meta: "Kategori / Nomor Stasiun (Opsional)"
+        }
+      },
+      "drink-tag": {
+        name: "Drink Tag / Penanda Gelas",
+        size: "75 × 32 mm (dengan lubang bibir gelas)",
+        perPage: 14,
+        isTent: false,
+        labels: {
+          main: "Nama Pemilik / Nama Minuman",
+          sub: "Catatan (cth: Less Sugar / Ice)",
+          meta: "Nomor Meja / Pesanan"
+        }
+      },
+      "escort": {
+        name: "Escort Card (Penunjuk Meja)",
+        size: "85 × 50 mm",
+        perPage: 10,
+        isTent: false,
+        labels: {
+          main: "Nama Tamu",
+          sub: "Catatan Khusus",
+          meta: "Nomor Meja Tujuan"
+        }
+      },
+      "menu": {
+        name: "Menu Card Meja",
+        size: "95 × 132 mm",
+        perPage: 4,
+        isTent: false,
+        labels: {
+          main: "Judul Menu / Set Hidangan",
+          sub: "Daftar Hidangan (Gunakan Enter untuk baris baru)",
+          meta: "Catatan Minuman / Paket"
+        }
+      }
+    };
+
+    // DOM ELEMENTS
+    const el = {
+      cardType: document.getElementById("cardType"),
+      cardTheme: document.getElementById("cardTheme"),
+      headerLabel: document.getElementById("headerLabel"),
+      bgColor: document.getElementById("bgColor"),
+      bgColorHex: document.getElementById("bgColorHex"),
+      accentColor: document.getElementById("accentColor"),
+      accentColorHex: document.getElementById("accentColorHex"),
+      textColor: document.getElementById("textColor"),
+      textColorHex: document.getElementById("textColorHex"),
+      showCrop: document.getElementById("showCrop"),
+      mirrorBack: document.getElementById("mirrorBack"),
+      mirrorWrap: document.getElementById("mirrorWrap"),
+      inputMain: document.getElementById("inputMain"),
+      inputSub: document.getElementById("inputSub"),
+      inputMeta: document.getElementById("inputMeta"),
+      labelMain: document.getElementById("labelMain"),
+      labelSub: document.getElementById("labelSub"),
+      labelMeta: document.getElementById("labelMeta"),
+      dietPills: document.getElementById("dietPills"),
+      btnSaveItem: document.getElementById("btnSaveItem"),
+      btnCancelEdit: document.getElementById("btnCancelEdit"),
+      formModeTitle: document.getElementById("formModeTitle"),
+      itemsList: document.getElementById("itemsList"),
+      itemCount: document.getElementById("itemCount"),
+      sheetsContainer: document.getElementById("sheetsContainer"),
+      specType: document.getElementById("specType"),
+      specSize: document.getElementById("specSize"),
+      specSheet: document.getElementById("specSheet"),
+      batchModal: document.getElementById("batchModal"),
+      batchTextarea: document.getElementById("batchTextarea")
+    };
+
+    // SYNC COLOR INPUTS
+    function bindColor(picker, hexInput, key) {
+      picker.addEventListener("input", () => {
+        state[key] = picker.value;
+        hexInput.value = picker.value;
+        renderSheets();
+      });
+      hexInput.addEventListener("input", () => {
+        if (/^#[0-9A-Fa-f]{6}$/.test(hexInput.value)) {
+          state[key] = hexInput.value;
+          picker.value = hexInput.value;
+          renderSheets();
+        }
+      });
+    }
+
+    bindColor(el.bgColor, el.bgColorHex, "bgColor");
+    bindColor(el.accentColor, el.accentColorHex, "accentColor");
+    bindColor(el.textColor, el.textColorHex, "textColor");
+
+    // LISTENERS
+    el.cardType.addEventListener("change", () => {
+      state.cardType = el.cardType.value;
+      if (state.cardType === "food-tent" && el.headerLabel.value === "RESERVED") {
+        el.headerLabel.value = "MENU BUFFET";
+        state.headerLabel = "MENU BUFFET";
+      } else if (state.cardType === "tent-place" && el.headerLabel.value === "MENU BUFFET") {
+        el.headerLabel.value = "RESERVED";
+        state.headerLabel = "RESERVED";
+      }
+      updateFormLabels();
+      renderSheets();
+    });
+
+    el.cardTheme.addEventListener("change", () => {
+      state.cardTheme = el.cardTheme.value;
+      renderSheets();
+    });
+
+    el.headerLabel.addEventListener("input", () => {
+      state.headerLabel = el.headerLabel.value;
+      renderSheets();
+    });
+
+    el.showCrop.addEventListener("change", () => {
+      state.showCrop = el.showCrop.checked;
+      renderSheets();
+    });
+
+    el.mirrorBack.addEventListener("change", () => {
+      state.mirrorBack = el.mirrorBack.checked;
+      renderSheets();
+    });
+
+    // DIET PILLS TOGGLE
+    el.dietPills.addEventListener("click", (e) => {
+      const pill = e.target.closest(".diet-pill");
+      if (!pill) return;
+      pill.classList.toggle("active");
+    });
+
+    function getSelectedTags() {
+      return Array.from(el.dietPills.querySelectorAll(".diet-pill.active")).map(
+        (p) => p.dataset.tag
+      );
+    }
+
+    function setSelectedTags(tags = []) {
+      el.dietPills.querySelectorAll(".diet-pill").forEach((p) => {
+        p.classList.toggle("active", tags.includes(p.dataset.tag));
+      });
+    }
+
+    function updateFormLabels() {
+      const spec = TYPE_SPECS[state.cardType];
+      el.labelMain.textContent = spec.labels.main;
+      el.labelSub.textContent = spec.labels.sub;
+      el.labelMeta.textContent = spec.labels.meta;
+      el.mirrorWrap.style.display = spec.isTent ? "flex" : "none";
+    }
+
+    // ADD OR UPDATE ITEM
+    el.btnSaveItem.addEventListener("click", () => {
+      const main = el.inputMain.value.trim();
+      if (!main) {
+        el.inputMain.focus();
+        return;
+      }
+      const sub = el.inputSub.value.trim();
+      const meta = el.inputMeta.value.trim();
+      const tags = getSelectedTags();
+
+      if (state.editingId) {
+        const idx = state.items.findIndex((i) => i.id === state.editingId);
+        if (idx !== -1) {
+          state.items[idx] = { id: state.editingId, main, sub, meta, tags };
+        }
+        resetForm();
+      } else {
+        state.items.push({
+          id: Date.now().toString() + Math.random().toString(16).slice(2, 6),
+          main,
+          sub,
+          meta,
+          tags
+        });
+        resetForm();
+      }
+      renderSidebarList();
+      renderSheets();
+    });
+
+    function resetForm() {
+      state.editingId = null;
+      el.inputMain.value = "";
+      el.inputSub.value = "";
+      el.inputMeta.value = "";
+      setSelectedTags([]);
+      el.formModeTitle.textContent = "2. Tambah Kartu Baru";
+      el.btnSaveItem.textContent = "+ Tambahkan ke Lembar Cetak";
+      el.btnCancelEdit.style.display = "none";
+    }
+
+    el.btnCancelEdit.addEventListener("click", resetForm);
+
+    // SIDEBAR LIST ACTIONS
+    function editItem(id) {
+      const item = state.items.find((i) => i.id === id);
+      if (!item) return;
+      state.editingId = id;
+      el.inputMain.value = item.main;
+      el.inputSub.value = item.sub;
+      el.inputMeta.value = item.meta;
+      setSelectedTags(item.tags || []);
+      el.formModeTitle.textContent = "2. Edit Kartu Terpilih";
+      el.btnSaveItem.textContent = "Simpan Perubahan";
+      el.btnCancelEdit.style.display = "inline-flex";
+      el.inputMain.focus();
+    }
+
+    function duplicateItem(id) {
+      const item = state.items.find((i) => i.id === id);
+      if (!item) return;
+      state.items.push({
+        ...item,
+        id: Date.now().toString() + Math.random().toString(16).slice(2, 6)
+      });
+      renderSidebarList();
+      renderSheets();
+    }
+
+    function deleteItem(id) {
+      state.items = state.items.filter((i) => i.id !== id);
+      if (state.editingId === id) resetForm();
+      renderSidebarList();
+      renderSheets();
+    }
+
+    document.getElementById("btnClearAll").addEventListener("click", () => {
+      state.items = [];
+      resetForm();
+      renderSidebarList();
+      renderSheets();
+    });
+
+    // SAMPLE PRESETS
+    document.getElementById("btnSample").addEventListener("click", () => {
+      if (state.cardType === "food-tent") {
+        state.items = [
+          { id: "s1", main: "Rendang Daging Sapi", sub: "Daging sapi pilihan dimasak santan & rempah", meta: "Main Course", tags: ["HALAL", "PEDAS"] },
+          { id: "s2", main: "Salad Sayur Organik", sub: "Selada, tomat ceri, saus wijen sangrai", meta: "Appetizer", tags: ["HALAL", "VEGAN", "BEBAS GLUTEN"] },
+          { id: "s3", main: "Ayam Panggang Madu", sub: "Fillet dada ayam panggang rosemary", meta: "Main Course", tags: ["HALAL"] },
+          { id: "s4", main: "Es Teh Leci Mint", sub: "Teh hitam seduh dengan buah leci segar", meta: "Beverage", tags: ["HALAL", "DINGIN"] }
+        ];
+      } else if (state.cardType === "menu") {
+        state.items = [
+          {
+            id: "m1",
+            main: "GALA DINNER MENU",
+            sub: "Pembuka\nSup Krim Jamur Truffle & Roti Brioche\n\nHidangan Utama\nTenderloin Panggang Saus Lada Hitam\nKentang Tumbuk & Asparagus\n\nPenutup\nPanna Cotta Vanila & Saus Beri",
+            meta: "Pilihan Minuman: Teh Melati / Kopi / Air Mineral",
+            tags: ["HALAL"]
+          },
+          {
+            id: "m2",
+            main: "VEGETARIAN SET MENU",
+            sub: "Pembuka\nSalad Bit Panggang & Jeruk Sunkist\n\nHidangan Utama\nRisotto Jamur Porcini & Minyak Zaitun\n\nPenutup\nSorbet Mangga Segar",
+            meta: "100% Nabati & Bebas Kacang",
+            tags: ["HALAL", "VEGAN"]
+          }
+        ];
+      } else if (state.cardType === "drink-tag") {
+        state.items = [
+          { id: "d1", main: "Gelas: Rina", sub: "Caramel Macchiato", meta: "Less Ice", tags: ["DINGIN"] },
+          { id: "d2", main: "Gelas: Dimas", sub: "Americano", meta: "No Sugar", tags: [] },
+          { id: "d3", main: "Gelas: Sarah", sub: "Matcha Oat Latte", meta: "Oat Milk", tags: ["VEGAN"] },
+          { id: "d4", main: "Gelas: Farhan", sub: "Lychee Tea", meta: "Extra Ice", tags: ["DINGIN"] }
+        ];
+      } else {
+        state.items = [
+          { id: "p1", main: "Bpk. Ardiansyah Pratama", sub: "Tamu Kehormatan", meta: "Meja VIP 01", tags: [] },
+          { id: "p2", main: "Ibu Nadia Kusuma", sub: "Tamu Kehormatan", meta: "Meja VIP 01", tags: [] },
+          { id: "p3", main: "dr. Kevin Sanjaya", sub: "Pembicara Utama", meta: "Meja VIP 02", tags: [] },
+          { id: "p4", main: "Ibu Melati Permata", sub: "Perwakilan Keluarga", meta: "Meja VIP 02", tags: [] }
+        ];
+      }
+      renderSidebarList();
+      renderSheets();
+    });
+
+    // BATCH MODAL
+    document.getElementById("btnBatchModal").addEventListener("click", () => {
+      el.batchModal.classList.add("open");
+      el.batchTextarea.focus();
+    });
+
+    document.getElementById("btnCloseBatch").addEventListener("click", () => {
+      el.batchModal.classList.remove("open");
+    });
+
+    document.getElementById("btnApplyBatch").addEventListener("click", () => {
+      const lines = el.batchTextarea.value
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      lines.forEach((line, i) => {
+        const parts = line.split("|").map((p) => p.trim());
+        state.items.push({
+          id: Date.now().toString() + "_" + i + "_" + Math.random().toString(16).slice(2, 5),
+          main: parts[0] || "",
+          sub: parts[1] || "",
+          meta: parts[2] || "",
+          tags: []
+        });
+      });
+
+      el.batchTextarea.value = "";
+      el.batchModal.classList.remove("open");
+      renderSidebarList();
+      renderSheets();
+    });
+
+    // RENDER SIDEBAR LIST
+    function renderSidebarList() {
+      el.itemCount.textContent = state.items.length;
+      if (state.items.length === 0) {
+        el.itemsList.innerHTML = `<div style="font-size:12px; color:#646b77; text-align:center; padding:14px;">Belum ada kartu. Tambahkan di atas atau klik Input Massal.</div>`;
+        return;
+      }
+
+      el.itemsList.innerHTML = state.items
+        .map(
+          (item) => `
+        <div class="item-chip">
+          <div class="item-chip-info">
+            <div class="item-chip-title">${escapeHtml(item.main)}</div>
+            <div class="item-chip-sub">${escapeHtml([item.sub, item.meta].filter(Boolean).join(" • ") || "Tanpa keterangan")}</div>
+          </div>
+          <div class="item-chip-actions">
+            <button type="button" class="icon-btn" title="Edit" onclick="editItem('${item.id}')">Edit</button>
+            <button type="button" class="icon-btn" title="Duplikat" onclick="duplicateItem('${item.id}')">Copy</button>
+            <button type="button" class="icon-btn btn-danger" title="Hapus" onclick="deleteItem('${item.id}')">&times;</button>
+          </div>
+        </div>
+      `
+        )
+        .join("");
+    }
+
+    // RENDER CARD CONTENT HTML
+    function buildFaceContent(item) {
+      const headerHtml = state.headerLabel.trim()
+        ? `<div class="card-kicker">${escapeHtml(state.headerLabel.trim())}</div>`
+        : "";
+
+      const subHtml = item.sub
+        ? `<div class="card-subtitle">${escapeHtml(item.sub)}</div>`
+        : "";
+
+      const metaHtml = item.meta
+        ? `<div class="card-meta">${escapeHtml(item.meta)}</div>`
+        : "";
+
+      const tagsHtml =
+        item.tags && item.tags.length > 0
+          ? `<div class="card-diet-row">${item.tags
+              .map((t) => `<span class="card-diet-badge">${escapeHtml(t)}</span>`)
+              .join("")}</div>`
+          : "";
+
+      let themeDecor = "";
+      if (state.cardTheme === "classic") {
+        themeDecor = `<div class="card-frame"></div>`;
+      } else if (state.cardTheme === "editorial") {
+        themeDecor = `<div class="accent-bar"></div>`;
+      } else if (state.cardTheme === "monogram") {
+        themeDecor = `
+          <div class="corner-ornament c-tl"></div>
+          <div class="corner-ornament c-tr"></div>
+          <div class="corner-ornament c-bl"></div>
+          <div class="corner-ornament c-br"></div>
+        `;
+      }
+
+      return `
+        ${themeDecor}
+        ${headerHtml}
+        <div class="card-main-title">${escapeHtml(item.main)}</div>
+        ${subHtml}
+        ${metaHtml}
+        ${tagsHtml}
+      `;
+    }
+
+    function buildCardHtml(item) {
+      const spec = TYPE_SPECS[state.cardType];
+      const styleVars = `--card-bg:${state.bgColor}; --card-accent:${state.accentColor}; --card-text:${state.textColor};`;
+
+      if (spec.isTent) {
+        const backContent = state.mirrorBack ? buildFaceContent(item) : "";
+        return `
+          <div class="card-unit type-${state.cardType} theme-${state.cardTheme}" style="${styleVars}">
+            <div class="tent-half tent-back">
+              ${backContent}
+              <span class="fold-label">Lipat di sini</span>
+            </div>
+            <div class="tent-half tent-front">
+              ${buildFaceContent(item)}
+            </div>
+          </div>
+        `;
+      }
+
+      const slitHtml = state.cardType === "drink-tag" ? `<div class="glass-slit"></div>` : "";
+      return `
+        <div class="card-unit type-${state.cardType} theme-${state.cardTheme}" style="${styleVars}">
+          ${slitHtml}
+          <div class="flat-inner">
+            ${buildFaceContent(item)}
+          </div>
+        </div>
+      `;
+    }
+
+    // RENDER A4 SHEETS
+    function renderSheets() {
+      const spec = TYPE_SPECS[state.cardType];
+      el.specType.textContent = spec.name;
+      el.specSize.textContent = spec.size;
+
+      const totalPages = Math.max(1, Math.ceil(state.items.length / spec.perPage));
+      el.specSheet.textContent = `${totalPages} Lembar A4 (${state.items.length} kartu)`;
+
+      if (state.items.length === 0) {
+        el.sheetsContainer.innerHTML = `
+          <div class="a4-sheet ${state.showCrop ? "show-crop" : ""}" style="align-items:center; justify-content:center; color:#9ca3af; font-size:14px;">
+            Tambahkan minimal 1 kartu pada panel kiri untuk melihat hasil cetak.
+          </div>
+        `;
+        return;
+      }
+
+      let sheetsHtml = "";
+      for (let p = 0; p < totalPages; p++) {
+        const slice = state.items.slice(p * spec.perPage, (p + 1) * spec.perPage);
+        sheetsHtml += `
+          <div class="a4-sheet ${state.showCrop ? "show-crop" : ""}">
+            ${slice.map(buildCardHtml).join("")}
+            <div class="sheet-footer-note">Halaman ${p + 1} dari ${totalPages} &bull; ${spec.name}</div>
+          </div>
+        `;
+      }
+
+      el.sheetsContainer.innerHTML = sheetsHtml;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // INIT
+    updateFormLabels();
+    renderSidebarList();
+    renderSheets();
+  </script>
+</body>
+</html>
